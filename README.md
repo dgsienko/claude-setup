@@ -31,7 +31,7 @@ cd claude-setup
 ./install.py claude   # or codex
 ```
 
-The installer never overwrites a file you already have. The new version goes next to yours as `NAME.new` for you to merge. When you pull an update, `--force` overwrites everything except your instructions and settings (`CLAUDE.md` and `settings.json`, or Codex's `AGENTS.md` and `hooks.json`).
+By default the installer never overwrites a file you already have. The new version goes next to yours as `NAME.new` for you to merge. When you pull an update, `--force` overwrites everything except your instructions and settings (`CLAUDE.md` and `settings.json`, or Codex's `AGENTS.md` and `hooks.json`).
 
 Codex skips new hooks until you trust them, so run `/hooks` there afterwards.
 

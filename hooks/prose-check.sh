@@ -11,7 +11,6 @@ source "$(dirname "$0")/lib/prose-rules.sh"
 payload=$(cat)
 findings=""
 
-# scan FILE TEXT appends the tells in TEXT to findings, under the file's name.
 scan() {
   local file=$1 added=$2 hits
   case "$file" in

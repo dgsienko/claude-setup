@@ -32,7 +32,6 @@ def heredoc(match: re.Match) -> str:
 
 
 def simple_commands(cmd: str, depth: int = 0) -> list[list[str]]:
-    """Split a command line into its simple commands, one word list each."""
     text = HEREDOC.sub(heredoc, cmd).replace("\\\n", " ")
     lexer = shlex.shlex(text, posix=True, punctuation_chars=";|&()\n")
     lexer.whitespace = " \t\r"

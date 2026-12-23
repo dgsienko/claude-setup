@@ -1,5 +1,3 @@
-"""Run with: python3 test_install.py"""
-
 import subprocess
 import sys
 import tempfile

@@ -17,7 +17,6 @@ CLAUDE_ONLY_SKILLS = {"efficient-fable"}
 
 
 def sources(*names: str) -> list[Path]:
-    """The repo files under these paths."""
     found = []
     for name in names:
         path = REPO / name
@@ -32,7 +31,6 @@ def split_frontmatter(text: str) -> tuple[dict[str, str], str]:
 
 
 def for_codex(text: str) -> str:
-    """Point ~/.claude paths at the places Codex reads."""
     return text.replace(".claude/skills/", ".agents/skills/").replace(".claude/", ".codex/")
 
 
@@ -62,7 +60,7 @@ def codex_files(home: Path) -> tuple[dict[Path, str], dict[Path, str]]:
     for p in sources("agents"):
         files[root / "agents" / f"{p.stem}.toml"] = codex_agent(p.read_text())
 
-    # Codex has no output styles and doesn't expand @imports, so both go in one file.
+    # Codex has no output styles and doesn't expand @imports, so the style is appended to AGENTS.md.
     _, style = split_frontmatter((REPO / "output-styles/direct.md").read_text())
     hooks = json.loads((REPO / "settings.example.json").read_text())["hooks"]
     # Models that patch through the shell only fire PreToolUse for Bash.
