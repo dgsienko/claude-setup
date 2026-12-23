@@ -1,6 +1,6 @@
 Review this conversation and my Claude Code configuration to identify improvements. Follow these phases strictly.
 
-> Scope: `/reflect` is the judgment-driven pass over identity, preferences, and config. Phase 4 memory writes must follow the standard memory convention in CLAUDE.md.
+> Scope: `/reflect` is the judgment-driven pass over identity, preferences, and config. Phase 4 memory writes follow the memory format in the system prompt.
 
 ## Phase 1: Gather Context
 
@@ -8,7 +8,7 @@ Read these files to understand current configuration:
 
 **Global:**
 
-- `~/.claude/CLAUDE.md` (global instructions)
+- `~/.claude/CLAUDE.md` and the `~/.claude/AGENTS.md` it imports (global instructions)
 - `~/.claude/TROPES.md` (writing patterns to avoid)
 - `~/.claude/output-styles/direct.md` (output style)
 
@@ -32,6 +32,7 @@ Look for:
 - **Project context** — ongoing work, team dynamics, deadlines, or external references worth saving as project/reference memories.
 - **Permission gaps** — tools or MCPs I approved during the session that should be persisted in settings.
 - **Stale information** — anything in memory or config files that's now outdated based on what happened in this session.
+- **No-op rules**: lines in CLAUDE.md, memory, skills or the output style that wouldn't change what you do if deleted, because default behavior or another file already covers them. Propose cutting them.
 
 Do NOT flag:
 

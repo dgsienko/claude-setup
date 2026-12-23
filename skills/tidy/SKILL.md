@@ -1,6 +1,6 @@
 ---
 name: tidy
-description: "Cheap single-pass cleanup of staged changes before a commit. Cuts dead code, over-engineering and low-value tests while keeping behavior identical. Use before each commit, or when asked to tidy. Use /simplify before a push."
+description: "Cheap single-pass cleanup of staged changes before a commit. Cuts dead code, over-engineering and low-value tests while keeping behavior identical. Use before each commit, or when asked to tidy."
 context: fork
 agent: general-purpose
 model: sonnet
@@ -8,20 +8,19 @@ model: sonnet
 
 # Tidy
 
-A per-commit cleanup that costs about the size of the staged diff. `/simplify`
-is the deep, whole-branch pass and runs before a push. This one runs before
-every commit and stays cheap.
+A per-commit cleanup that costs about the size of the staged diff. Save the
+deep, whole-branch review for before a push.
 
-You run as a forked Sonnet subagent with no conversation history. The staged
-diff is your whole context. Run inline in a long session, every tool call
-re-read 300k+ tokens.
+The staged diff is all the context this needs. Claude Code runs it as a forked
+Sonnet subagent. In an agent that can't fork a skill, give it to a subagent,
+because in a long session every tool call re-reads the whole conversation.
 
 Behavior stays exactly the same. Inputs, outputs, side effects, log lines and
 error types do not change. If a fix would change any of them, skip it.
 
 ## Cost rules
 
-- No further subagents.
+- One agent does the whole pass, with no subagents of its own.
 - Read the staged diff once. Open other files only to check a specific
   finding, for example a grep for an existing helper or for other callers.
 - One pass. Don't loop back for a second review after fixing.
@@ -58,7 +57,7 @@ Look for:
    that a direct expression removes.
 7. Low-value tests, judged by the `writing-tests` skill. Fold
    near-duplicate tests into a parametrize case.
-8. Comments that restate the code. Leave deeper prose review to `/docs-audit`.
+8. Comments that restate the code.
 
 Match the repo's existing style. A cleanup that makes the code unlike its
 neighbors is not a cleanup.
@@ -71,6 +70,6 @@ files you changed. Don't commit.
 
 ## Report
 
-Your final message is all the parent session sees. One line per fix, or
-"nothing to tidy", plus the test command and its pass count. Name anything you
-spotted but left for `/simplify` because it reaches past this commit.
+One line per fix, or "nothing to tidy", plus the test command and its pass
+count. Name anything you spotted but left alone because it reaches past this
+commit.

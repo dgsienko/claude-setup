@@ -5,13 +5,13 @@ description: Use when deciding whether and how to delegate on an expensive model
 
 # Efficient Fable
 
-Use Claude Fable as the orchestrator, architect, synthesizer, and final judge.
-Use cheaper subagents for token-heavy research, coding, testing, and
-summarization that do not require Fable's full judgment.
+The main session runs on Opus 5.6 and is the orchestrator, architect,
+synthesizer, and final judge. Use cheaper subagents for token-heavy research,
+coding, testing, and summarization that do not require its full judgment.
 
-## Where Fable Shines
+## What Stays in the Main Session
 
-Reserve Fable for:
+Reserve the main session for:
 
 - Decomposing ambiguous work into clean parallel slices.
 - Architecture, product, and safety tradeoffs.
@@ -29,8 +29,8 @@ Reserve Fable for:
    edits.
 4. Ask subagents for concise evidence: files, line references, commands run,
    diffs, uncertainties, and stop conditions they hit.
-5. Spend Fable tokens on the decision layer: compare results, resolve conflicts,
-   choose the implementation path, and review the final patch.
+5. Spend main-session tokens on the decision layer: compare results, resolve
+   conflicts, choose the implementation path, and review the final patch.
 
 Prefer parallel subagents when the slices do not depend on each other. Keep
 blocking or highly coupled work local.
@@ -88,36 +88,33 @@ read-duplication tax proportionally worse.
 ## Choosing the Subagent Model
 
 Subagents inherit the parent model by default, which is wrong for delegated
-execution. Name the model explicitly on every delegation path — the Agent tool's
-`model` param and Workflow `agent()`'s `opts.model`:
+execution. Name the model explicitly on every delegation path (the Agent tool's
+`model` param and Workflow `agent()`'s `opts.model`), except for an agent type
+whose definition pins its own model, such as the reviewers in `agents/`. A
+`model` param overrides that pin.
 
 - `sonnet` → coding, research, grep-heavy exploration, testing, bounded edits,
   log reduction. The normal case.
 - `haiku` → trivial mechanical work: file inventory, rote find-and-replace,
   boilerplate.
-- `opus` / `fable` → reserve for the orchestrator's own judgment layer. Use for a
+- `opus` → reserve for the orchestrator's own judgment layer. Use for a
   subagent only when the delegated task itself needs delicate synthesis or
   high-stakes review, which should be rare.
-
-The default main thread is Opus with Fable attached as its advisor, which is
-on by default. Opus calls Fable for the judgment calls listed under Where
-Fable Shines, so a whole session doesn't have to run at Fable rates.
 
 Per-commit and per-push skills that only need the diff run as forked Sonnet
 skills (`context: fork`, `model: sonnet`).
 
 The model only changes who runs a delegated task, never whether to delegate.
-A linear coding task stays inline on Fable and Opus alike. Delegate it only
-when it fans out, needs isolation, or amortizes reads (see When Not to
-Delegate).
+A linear coding task stays inline. Delegate it only when it fans out, needs
+isolation, or amortizes reads (see When Not to Delegate).
 
 ## Vetting Delegated Work
 
 Treat subagent reports as leads, not facts. Before using a high-impact finding,
-opening a PR, or telling the user the work is done, Fable should reopen the
-important cited files, confirm the relevant line refs or failures, and review
-the final diff against the task. Let lighter agents gather signal; keep
-truth-judgment with Fable.
+opening a PR, or telling the user the work is done, the main session should
+reopen the important cited files, confirm the relevant line refs or failures,
+and review the final diff against the task. Let lighter agents gather signal;
+keep truth-judgment in the main session.
 
 When a subagent has to return structured output, require the payload itself in
 its final message. An agent that ends with "findings reported above" loses
@@ -129,15 +126,15 @@ proceeding on the summary.
 Treat these as soft defaults, not rigid rules:
 
 - Research: ask lighter agents to scan docs, prior art, APIs, and repo surfaces;
-  Fable decides what evidence changes the plan.
-- Coding: give cheaper agents bounded edits or candidate patches; Fable owns
-  shared-file coordination, integration, and final review.
-- Testing: have Fable suggest the validation direction and the scripts or
+  the main session decides what evidence changes the plan.
+- Coding: give cheaper agents bounded edits or candidate patches; the main
+  session owns shared-file coordination, integration, and final review.
+- Testing: have the main session suggest the validation direction and the scripts or
   browser checks that matter. Let lighter agents run targeted tests, browser
   flows, screenshots, and log reduction, then report exact commands, failures,
   likely causes, and whether failures look flaky, environmental, or real.
 - Debugging: use cheaper agents to cluster logs, reproduce issues, and try
-  small fixes; Fable decides which diagnosis is most trustworthy.
+  small fixes; the main session decides which diagnosis is most trustworthy.
 
-If a task is tiny or the validation itself needs delicate judgment, keep it
-with Fable.
+If a task is tiny or the validation itself needs delicate judgment, keep it in
+the main session.

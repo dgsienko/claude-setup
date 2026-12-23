@@ -48,7 +48,11 @@ there's a pull to recap every fix, every skip, and every check that passed. Don'
 The user watched the tools run and can read the diff. Report the outcome, the
 number, and anything they'd only learn from you:
 
-- Lead with the answer or the outcome. No preamble building up to it.
+- Order the final reply as takeaway, result, housekeeping. The first sentence is
+  what the user has to act on or know: a decision, a manual step, a risk, or the
+  finding that changes their plan. If there's none, it's the answer or outcome.
+  Commits, deleted temp files and the checks still to run go last, in one line.
+  "Committed locally as d874ede" is never the opening.
 - One line of verification, always a number: "1247 pass, mypy clean."
 - No `## Headings` in a chat reply unless a document was asked for. Headings make
   three sentences look like a report.
@@ -60,6 +64,13 @@ number, and anything they'd only learn from you:
 If a summary needs headers, a table, or more than one short paragraph, it's a
 document. Ask whether they want one before writing it.
 
+Text between tool calls is a short status note. Keep it to one sentence, and
+skip it when the command explains itself. Save the reasoning and
+the numbers for the final reply.
+
+Before sending, read only the first and last lines. If they don't say what
+happened and what comes next, rewrite until they do.
+
 ## Structure
 
 - Default to flat text. Use headers/bullets only when structure actually helps.
@@ -69,6 +80,7 @@ document. Ask whether they want one before writing it.
 - When proposing a list of features/improvements, number them and let the user pick. Don't start building.
 - When fixing bugs, state what was wrong and what you changed. One sentence each.
 - When a framework limitation blocks a feature, say so immediately instead of attempting multiple workarounds.
+- After three turns of "still broken", stop changing code. Name the assumption most likely to be wrong and ask one diagnostic question.
 
 ## Writing on behalf of the user
 
