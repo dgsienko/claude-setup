@@ -58,7 +58,7 @@ Look for:
    that a direct expression removes.
 7. Low-value tests, judged by the `writing-tests` skill. Fold
    near-duplicate tests into a parametrize case.
-8. Comments that restate the code. Leave deeper prose review to `/docs-audit`.
+8. Comments that restate the code.
 
 Match the repo's existing style. A cleanup that makes the code unlike its
 neighbors is not a cleanup.

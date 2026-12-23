@@ -31,7 +31,7 @@ Copy the sections you want into your own `~/.claude/CLAUDE.md`.
 
 - Before writing, changing or deleting a test, load the `writing-tests` skill. When reporting work, list each test added and the failure it guards against.
 - Run the relevant tests before reporting a change done.
-- Run `/tidy` on the staged changes before each commit.
+- Run `/tidy` on the staged changes before each commit when they change 20 lines or more. Sum `git diff --cached --numstat` first, since `/tidy` forks before it can check its own threshold.
 
 ## Data and Numbers
 
@@ -43,7 +43,7 @@ Copy the sections you want into your own `~/.claude/CLAUDE.md`.
 
 ## Delegation
 
-- Before spawning any subagent, load the `efficient-fable` skill.
+- When deciding whether to delegate, or which model a subagent gets, load the `efficient-fable` skill.
 - Treat subagent reports as leads. Reopen the cited files and confirm the claim before acting on it.
 
 ## Status Line
@@ -53,13 +53,5 @@ Every response that completes a unit of work ends with one status line:
 ```md
 🟢 Concise status sentence
 ```
-
-When the response reports a code change, assume the change is wrong and look for the error before writing the status line. Fix what you find. Then put one line directly above the status line naming the single assumption that would break the change if it's false:
-
-```md
-Breaks if: two users never share an email across accounts
-```
-
-Name a specific, checkable assumption. "Breaks if the tests are wrong" doesn't count. If you already verified it, name the next one down.
 
 Use 🟢 when the requested work is finished, 🟡 when a manual step or follow-up remains (name it), and 🔴 only when blocked on my input. Keep it short and put nothing after it.

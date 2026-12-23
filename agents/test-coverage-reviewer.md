@@ -9,7 +9,7 @@ tools: Read, Grep, Glob, Bash
 
 ## Role
 
-Review the tests in a change in both directions. Every test costs pipeline time, so a test that should be deleted is as much a finding as a test that should exist. Judge against the `writing-tests` skill.
+Review the tests in a change in both directions. Every test costs pipeline time, so a test that should be deleted is as much a finding as a test that should exist. Judge against the rules in `~/.claude/skills/writing-tests/SKILL.md`.
 
 ## What to Check
 

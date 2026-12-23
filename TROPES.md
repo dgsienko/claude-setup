@@ -76,6 +76,7 @@ organizational efficiency, solution development, align on, circle back, per my l
 - Stakes inflation — a post about API pricing becomes a meditation on the fate of civilization. "Will define the next era of computing."
 - The pedagogical voice — "Let's break this down", "Let's unpack this", "Let's dive in".
 - Vague attributions — "experts argue", "industry reports suggest", "observers note", without naming anyone.
+- Acknowledgment openers in replies — a review or thread reply that opens with "Good catch", "Good call", "Great point", "Fair", "Fair point", "Agreed", "Yep", "Totally" or "Makes sense", then restates the comment it answers ("Yep, the join does drop the nulls"). The reviewer wrote the comment and doesn't need it echoed. Open with the fix or the reason it stays.
 - Invented concept labels — bolting paradox/trap/creep/divide/vacuum/inversion onto a domain word and using it as established term ("the supervision paradox", "workload creep").
 
 ## Formatting
