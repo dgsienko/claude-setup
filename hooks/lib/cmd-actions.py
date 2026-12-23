@@ -97,7 +97,7 @@ def main() -> None:
     try:
         found = set().union(*map(actions, simple_commands(cmd)))
     except ValueError:
-        found = {name for name, pattern in RAW.items() if re.search(pattern, cmd, re.S)}
+        found = {name for name, pattern in RAW.items() if re.search(pattern, cmd)}
     print(*sorted(found))
 
 

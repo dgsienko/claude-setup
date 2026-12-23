@@ -13,7 +13,8 @@ findings=""
 
 scan() {
   local file=$1 added=$2 hits
-  case "$file" in
+  # Codex paths can be relative, so the leading slash lets */NAME match at the root.
+  case "/$file" in
     # These hold the patterns themselves, so they always match themselves.
     */prose-check.sh|*/prose-rules.sh|*/hooks/test.sh|*/TROPES.md) return ;;
     # Memory files are internal notes, and the index format requires "— hook".
@@ -28,7 +29,8 @@ scan() {
   [ -z "$hits" ] || findings+="$(basename "$file")"$'\n'"$hits"$'\n'
 }
 
-patch=$(printf '%s' "$payload" | jq -r '.tool_input.command // empty | select(contains("*** Begin Patch"))')
+patch=""
+[[ $payload == *"*** Begin Patch"* ]] && patch=$(printf '%s' "$payload" | jq -r '.tool_input.command // empty')
 if [ -n "$patch" ]; then
   # Codex sends every edit as one patch, which can cover several files. Some
   # models call its patch tool, and others run `apply_patch` in the shell, which
@@ -38,7 +40,7 @@ if [ -n "$patch" ]; then
       /^\*\*\* (Add|Update|Delete) File: / { current = substr($0, index($0, ": ") + 2); next }
       current == file && /^\+/ { print substr($0, 2) }')"
   done < <(printf '%s\n' "$patch" | sed -nE 's/^\*\*\* (Add|Update) File: //p' | sort -u)
-else
+elif [[ $payload == *file_path* ]]; then
   # Claude Code sends one file per call: content for Write, new_string for Edit,
   # a list of replacements for MultiEdit.
   scan "$(printf '%s' "$payload" | jq -r '.tool_response.filePath? // .tool_input.file_path // empty')" \
@@ -58,6 +60,5 @@ ${findings}
 Rewrite in a plain human voice before moving on: say what the thing IS, no
 em-dashes, no \"X, not Y\" or \"rather than\". Full rules in ~/.claude/TROPES.md. This covers docstrings and code comments, not just docs."
 
-jq -n --arg msg "$message" --arg short "prose-check: ${count} AI-tell pattern(s)" \
-  --arg event "$(printf '%s' "$payload" | jq -r '.hook_event_name // "PostToolUse"')" \
-  '{systemMessage: $short, hookSpecificOutput: {hookEventName: $event, additionalContext: $msg}}'
+printf '%s' "$payload" | jq --arg msg "$message" --arg short "prose-check: ${count} AI-tell pattern(s)" \
+  '{systemMessage: $short, hookSpecificOutput: {hookEventName: (.hook_event_name // "PostToolUse"), additionalContext: $msg}}'

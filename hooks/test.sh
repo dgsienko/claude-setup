@@ -33,6 +33,7 @@ check "prose: patch, added line in the second file" $'b.md\n  British spelling (
 check "prose: patch, context and removed lines ignored" "1 pattern(s)" "$got"
 got=$(run prose-check.sh --arg p "apply_patch <<'EOF'"$'\n'"$patch"$'\nEOF' '{hook_event_name:"PreToolUse",tool_name:"Bash",tool_input:{command:$p}}' | jq -r '.hookSpecificOutput | "\(.hookEventName) \(.additionalContext)"')
 check "prose: patch run in the shell" "PreToolUse prose-check: 1 pattern(s)" "$got"
+check "prose: patch to TROPES.md at the root exempt" "" "$(run prose-check.sh '{tool_name:"apply_patch",tool_input:{command:"*** Begin Patch\n*** Update File: TROPES.md\n@@\n+leverage\n*** End Patch"}}')"
 
 # outbound-text: commit and PR text, plus staging rules.
 cmd() { run outbound-text.sh --arg c "$1" '{tool_input:{command:$c}}' | jq -r '.hookSpecificOutput.permissionDecisionReason // empty'; }

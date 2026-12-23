@@ -30,8 +30,11 @@ def split_frontmatter(text: str) -> tuple[dict[str, str], str]:
     return {key: value.strip('"') for key, value in pairs}, body.lstrip()
 
 
-def for_codex(text: str) -> str:
-    return text.replace(".claude/skills/", ".agents/skills/").replace(".claude/", ".codex/")
+def for_codex(files: dict[Path, str]) -> dict[Path, str]:
+    return {
+        path: text.replace(".claude/skills/", ".agents/skills/").replace(".claude/", ".codex/")
+        for path, text in files.items()
+    }
 
 
 def codex_agent(text: str) -> str:
@@ -64,12 +67,12 @@ def codex_files(home: Path) -> tuple[dict[Path, str], dict[Path, str]]:
     _, style = split_frontmatter((REPO / "output-styles/direct.md").read_text())
     hooks = json.loads((REPO / "settings.example.json").read_text())["hooks"]
     # Models that patch through the shell only fire PreToolUse for Bash.
-    hooks["PreToolUse"][0]["hooks"] += hooks["PostToolUse"][0]["hooks"]
+    hooks["PreToolUse"].append({"matcher": "Bash", "hooks": hooks["PostToolUse"][0]["hooks"]})
     yours = {
         root / "AGENTS.md": (REPO / "AGENTS.md").read_text() + "\n" + style,
         root / "hooks.json": json.dumps({"hooks": hooks}, indent=2) + "\n",
     }
-    return tuple({path: for_codex(text) for path, text in group.items()} for group in (files, yours))
+    return for_codex(files), for_codex(yours)
 
 
 def main() -> None:

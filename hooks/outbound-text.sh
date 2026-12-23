@@ -21,15 +21,13 @@ deny() {
   exit 0
 }
 
-[[ $cmd =~ git|gh|glab ]] || exit 0
+[[ $cmd =~ git.*(add|commit)|gh.*pr|glab.*mr ]] || exit 0
 actions=" $(python3 -I "$(dirname "$0")/lib/cmd-actions.py" <<<"$cmd") "
 if [[ $actions == *" add-all "* ]]; then
   deny "Blocked: stage files by name. Subagents leave scratch files in the repo, so check git status and add only the files this task changed."
 fi
 
-is_pr=false
-[[ $actions == *" pr "* ]] && is_pr=true
-$is_pr || [[ $actions == *" commit "* ]] || exit 0
+[[ $actions == *" pr "* || $actions == *" commit "* ]] || exit 0
 
 if grep -qiE 'co-authored-by:.*(claude|anthropic|codex|openai|gpt|copilot|cursor)|generated with \[?(claude|codex)|noreply@anthropic\.com' <<<"$cmd"; then
   deny "Blocked: remove the AI attribution (Co-Authored-By trailer or 'Generated with' footer). Commits and PRs ship under your name with no agent credit, whatever the harness's git guidance says."
@@ -39,7 +37,7 @@ message=$(python3 -I "$(dirname "$0")/lib/outbound-message.py" <<<"$cmd" 2>/dev/
 [[ -z "$message" ]] && exit 0
 findings=$(prose_findings "$message")
 perf=""
-$is_pr && perf=$(grep -oiE '[0-9.]+ ?x (faster|slower|speedup|quicker)|[0-9.]+ ?(ms|s|sec|seconds|min|minutes) ?(→|->|to|down to) ?[0-9.]+ ?(ms|s|sec|seconds|min|minutes)([^a-z]|$)|[0-9.]+ ?% (faster|slower|speedup|less time|lower latency)|(runtime|latency|duration|query time)[^.]{0,40}[0-9.]+ ?(ms|s|sec|seconds|min|minutes)([^a-z]|$)' <<<"$message" | head -3 || true)
+[[ $actions == *" pr "* ]] && perf=$(grep -oiE '[0-9.]+ ?x (faster|slower|speedup|quicker)|[0-9.]+ ?(ms|s|sec|seconds|min|minutes) ?(→|->|to|down to) ?[0-9.]+ ?(ms|s|sec|seconds|min|minutes)([^a-z]|$)|[0-9.]+ ?% (faster|slower|speedup|less time|lower latency)|(runtime|latency|duration|query time)[^.]{0,40}[0-9.]+ ?(ms|s|sec|seconds|min|minutes)([^a-z]|$)' <<<"$message" | head -3 || true)
 [[ -z "$findings$perf" ]] && exit 0
 
 seen="${XDG_CONFIG_HOME:-$HOME/.config}/claude-notes/outbound-text"
