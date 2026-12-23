@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Regression cases for the hooks in this directory. Each feeds a hook the JSON
-# Claude Code sends and checks what comes back.
+# Claude Code or Codex sends and checks what comes back.
 #
 # Usage: ~/.claude/hooks/test.sh   (exit 1 and a FAIL line per broken case)
 set -uo pipefail
@@ -25,6 +25,14 @@ check "prose: AI vocabulary" "AI vocabulary" "$(run prose-check.sh '{tool_input:
 check "prose: British spelling" "British spelling" "$(run prose-check.sh '{tool_input:{file_path:"/x/a.md",content:"Keeps the behaviour."}}')"
 check "prose: clean text" "" "$(run prose-check.sh '{tool_input:{file_path:"/x/a.md",content:"Reads the config once at startup."}}')"
 check "prose: memory exempt" "" "$(run prose-check.sh --arg f "$HOME/.claude/projects/p/memory/MEMORY.md" '{tool_input:{file_path:$f,content:"- [a](a.md) — b"}}')"
+
+# prose-check on a Codex patch: only added lines count, in every file it covers.
+patch=$'*** Begin Patch\n*** Update File: a.md\n@@\n We leverage the cache.\n-Keeps the colour.\n+Reads the config.\n*** Add File: b.md\n+Keeps the behaviour.\n*** End Patch'
+got=$(run prose-check.sh --arg p "$patch" '{tool_name:"apply_patch",tool_input:{command:$p}}' | jq -r '.hookSpecificOutput.additionalContext')
+check "prose: patch, added line in the second file" $'b.md\n  British spelling (use American): Keeps the behaviour.' "$got"
+check "prose: patch, context and removed lines ignored" "1 pattern(s)" "$got"
+got=$(run prose-check.sh --arg p "apply_patch <<'EOF'"$'\n'"$patch"$'\nEOF' '{hook_event_name:"PreToolUse",tool_name:"Bash",tool_input:{command:$p}}' | jq -r '.hookSpecificOutput | "\(.hookEventName) \(.additionalContext)"')
+check "prose: patch run in the shell" "PreToolUse prose-check: 1 pattern(s)" "$got"
 
 # outbound-text: commit and PR text, plus staging rules.
 cmd() { run outbound-text.sh --arg c "$1" '{tool_input:{command:$c}}' | jq -r '.hookSpecificOutput.permissionDecisionReason // empty'; }
