@@ -8,7 +8,7 @@ Read these files to understand current configuration:
 
 **Global:**
 
-- `~/.claude/CLAUDE.md` (global instructions)
+- `~/.claude/CLAUDE.md` and the `~/.claude/AGENTS.md` it imports (global instructions)
 - `~/.claude/TROPES.md` (writing patterns to avoid)
 - `~/.claude/output-styles/direct.md` (output style)
 

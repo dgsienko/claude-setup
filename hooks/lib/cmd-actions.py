@@ -9,11 +9,14 @@ text, so the hook still checks it.
 import re
 import shlex
 import sys
+from itertools import takewhile
 
-HEREDOC = re.compile(r"(?<!<)<<-?\s*(['\"]?)(\w+)\1([^\n]*)\n(.*?)\n\s*\2(?=\n|$|\))", re.S)
+HEREDOC = re.compile(r"(?<!<)<<-?\s*(['\"]?)(\w+)\1([^\n]*)\n(?:(.*?)\n)??\s*\2(?=\n|$|\))", re.S)
+# A `$(...)` body, with up to one level of parentheses inside it.
+SUBSTITUTION = re.compile(r"\$\(((?:[^()]|\([^()]*\))*)\)")
 SHELLS = {"bash", "sh", "zsh"}
 KEYWORDS = {"then", "do", "else", "elif", "if", "while", "until", "!", "{"}
-WRAPPERS = {"command", "env", "exec", "nohup", "sudo", "time", "timeout", "xargs"}
+WRAPPERS = {"command", "env", "exec", "nohup", "poetry", "rtk", "sudo", "time", "timeout", "uv", "xargs"}
 TOOLS = {"git", "gh", "glab"}
 VALUE_FLAGS = {"-C", "-c", "-R", "--repo", "--git-dir", "--work-tree"}
 PR_COMMANDS = (["pr", "create"], ["pr", "edit"], ["mr", "create"], ["mr", "update"])
@@ -27,8 +30,9 @@ RAW = {
 def heredoc(match: re.Match) -> str:
     """Drop a heredoc's body unless a shell runs it."""
     opener = match.string[: match.start()].rsplit("\n", 1)[-1]
-    runs = re.search(r"\b(bash|sh|zsh)\b[^|;&]*$", opener)
-    return match.group(3) + ("\n" + match.group(4) if runs else "")
+    runs = re.search(r"(?<![\w.-])(bash|sh|zsh)(?=\s|$)[^|;&]*$", opener)
+    runs = runs or re.search(r"\|\s*(bash|sh|zsh)\b", match.group(3))
+    return match.group(3) + ("\n" + (match.group(4) or "") if runs else "")
 
 
 def simple_commands(cmd: str, depth: int = 0) -> list[list[str]]:
@@ -48,11 +52,8 @@ def simple_commands(cmd: str, depth: int = 0) -> list[list[str]]:
     for words in groups:
         if depth < 2:
             for word in words:
-                for inner in re.findall(r"\$\((?=\s*(?:git|gh|glab)\b)(.*)", word, re.S):
-                    try:
-                        out += simple_commands(inner, depth + 1)
-                    except ValueError:
-                        pass
+                for inner in SUBSTITUTION.findall(word):
+                    out += simple_commands(inner, depth + 1)
         while words and (words[0] in KEYWORDS or re.match(r"\w+=", words[0])):
             words = words[1:]
         if words and words[0] in WRAPPERS:
@@ -82,6 +83,9 @@ def positionals(words: list[str]) -> list[str]:
 
 
 def actions(words: list[str]) -> set[str]:
+    words = list(takewhile(lambda word: not word.startswith("#"), words))
+    if not words:
+        return set()
     tool, args = words[0], positionals(words)
     if tool == "git" and args[:1] == ["commit"]:
         return {"commit"}

@@ -1,3 +1,4 @@
+import os
 import subprocess
 import sys
 import tempfile
@@ -17,7 +18,7 @@ class InstallTest(unittest.TestCase):
 
     def test_force_keeps_your_instructions_and_settings(self):
         for agent, mine in (
-            ("claude", [".claude/CLAUDE.md", ".claude/settings.json"]),
+            ("claude", [".claude/AGENTS.md", ".claude/CLAUDE.md", ".claude/settings.json"]),
             ("codex", [".codex/AGENTS.md", ".codex/hooks.json"]),
         ):
             for name in mine:
@@ -37,11 +38,13 @@ class InstallTest(unittest.TestCase):
         self.assertEqual(hook.read_text(), "edited")
         self.install("claude", "--force")
         self.assertNotEqual(hook.read_text(), "edited")
+        self.assertTrue(os.access(hook, os.X_OK))
 
     def test_codex_files_never_point_at_claude_paths(self):
         self.install("codex")
         files = [p for root in (".codex", ".agents") for p in (self.home / root).rglob("*") if p.is_file()]
-        self.assertIn(self.home / ".agents/skills/tidy/SKILL.md", files)
+        reviewer = (self.home / ".codex/agents/test-coverage-reviewer.toml").read_text()
+        self.assertIn("~/.agents/skills/writing-tests/SKILL.md", reviewer)
         self.assertEqual([p for p in files if ".claude/" in p.read_text()], [])
 
 

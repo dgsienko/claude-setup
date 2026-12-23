@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Flags AI-tell prose patterns in text the agent just wrote: markdown docs,
-# docstrings, and code comments alike. Checks only the lines added, so
-# pre-existing prose in an edited file stays quiet.
+# docstrings, and code comments alike. Checks only the text being
+# written, so prose elsewhere in an edited file stays quiet.
 #
 # Rules come from ~/.claude/TROPES.md. Findings are
 # injected back into the model's context as a nudge; nothing is blocked.

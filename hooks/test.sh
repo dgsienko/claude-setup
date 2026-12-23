@@ -37,13 +37,17 @@ check "prose: patch to TROPES.md at the root exempt" "" "$(run prose-check.sh '{
 
 # outbound-text: commit and PR text, plus staging rules.
 cmd() { run outbound-text.sh --arg c "$1" '{tool_input:{command:$c}}' | jq -r '.hookSpecificOutput.permissionDecisionReason // empty'; }
-check "outbound: git add -A" "stage files by name" "$(cmd 'git add -A')"
-check "outbound: git add path" "" "$(cmd 'git add src/a.py')"
-check "outbound: add a path with -C ." "" "$(cmd 'git -C . add a.py')"
-check "outbound: add -A only mentioned" "" "$(cmd 'grep -rn "git add -A" docs')"
-check "outbound: add -A inside bash -c" "stage files by name" "$(cmd 'bash -lc "cd x && git add -A"')"
-check "outbound: add -A in a heredoc body" "" "$(cmd $'cat >n.md <<\'EOF\'\nDon\'t run git add -A\nEOF')"
-check "outbound: unparseable still denied" "stage files by name" "$(cmd $'git add -A # don\'t wait')"
+for c in 'git add -A' 'git -C /x add -A' 'poetry run git add -A' 'if true; then X=1 git add -A; fi' \
+  'bash -lc "cd x && git add -A"' 'out="$(cd x && git add -A)"' $'git add -A # don\'t wait' \
+  $'bash <<\'EOF\'\ngit add -A\nEOF' $'cat <<\'EOF\' | bash\ngit add -A\nEOF' \
+  $'cat >a.md <<EOF\nEOF\ngit add -A\ncat >b.md <<EOF\nx\nEOF'; do
+  check "outbound: runs add -A: $c" "stage files by name" "$(cmd "$c")"
+done
+for c in 'git add src/a.py' 'git -C . add a.py' 'git add a.py # by name, not -A' 'grep -rn "git add -A" docs' \
+  'git commit -m "$(date) stop using git add -A"' $'cat >n.md <<\'EOF\'\nDon\'t run git add -A\nEOF' \
+  $'cat >x.sh <<\'EOF\'\ngit add -A\nEOF'; do
+  check "outbound: doesn't run add -A: $c" "" "$(cmd "$c")"
+done
 check "outbound: AI trailer" "AI attribution" "$(cmd $'git commit -m "Fix\n\nCo-Authored-By: Claude <noreply@anthropic.com>"')"
 check "outbound: grep pattern is not prose" "" "$(cmd 'grep -nE "—| -- |rather than" x.md; git commit -m "Fix filter" -- a.py')"
 check "outbound: British in PR" "British spelling" "$(cmd 'gh pr edit 1 --body "Keeps the colour"')"

@@ -46,9 +46,10 @@ def codex_agent(text: str) -> str:
 
 def claude_files(home: Path) -> tuple[dict[Path, str], dict[Path, str]]:
     root = home / ".claude"
-    names = ("AGENTS.md", "TROPES.md", "hooks", "skills", "agents", "commands", "output-styles")
+    names = ("TROPES.md", "hooks", "skills", "agents", "commands", "output-styles")
     files = {root / p.relative_to(REPO): p.read_text() for p in sources(*names)}
     return files, {
+        root / "AGENTS.md": (REPO / "AGENTS.md").read_text(),
         root / "CLAUDE.md": (REPO / "CLAUDE.md").read_text(),
         root / "settings.json": (REPO / "settings.example.json").read_text(),
     }

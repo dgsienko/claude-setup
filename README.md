@@ -11,7 +11,7 @@ The parts of my coding agent setup that keep output from reading as AI slop and 
 | `TROPES.md` | The catalog of AI writing patterns to avoid. `AGENTS.md` points the agent at it before it writes anything. |
 | `output-styles/direct.md` | Output style with a 150-word default, no recaps, no filler. In Claude Code, turn it on with `/output-style` or `"outputStyle": "Direct"`. |
 | `hooks/prose-check.sh` | After every edit, scans the new lines for em-dashes, banned vocabulary, "X, not Y" and similar, and feeds the hits back to the agent. Nothing is blocked. |
-| `hooks/outbound-text.sh` | Before a shell command, denies AI attribution in commits, `git add -A`, and prose tells or unvetted perf numbers in commit messages and `gh pr` / `glab mr` descriptions. A prose hit only blocks once, so a false positive costs one retry. |
+| `hooks/outbound-text.sh` | Before a shell command, denies `git add -A`, AI attribution and prose tells in commit messages and `gh pr` / `glab mr` descriptions, and unvetted perf numbers in those descriptions. A prose hit only blocks once, so a false positive costs one retry. |
 | `hooks/lib/prose-rules.sh` | The regex rules both hooks share. Add a rule when you catch yourself correcting the same phrase twice. |
 | `hooks/lib/cmd-actions.py` | Works out which git and PR actions a command runs, so a `grep` for "git add -A" isn't mistaken for one. |
 | `hooks/test.sh` | Regression cases for both hooks. Run it after changing a rule. |
@@ -31,7 +31,7 @@ cd claude-setup
 ./install.py claude   # or codex
 ```
 
-By default the installer never overwrites a file you already have. The new version goes next to yours as `NAME.new` for you to merge. When you pull an update, `--force` overwrites everything except your instructions and settings (`CLAUDE.md` and `settings.json`, or Codex's `AGENTS.md` and `hooks.json`).
+By default the installer never overwrites a file you already have. The new version goes next to yours as `NAME.new` for you to merge. When you pull an update, `--force` overwrites everything except your instructions and settings (`AGENTS.md`, `CLAUDE.md` and `settings.json` for Claude Code, `AGENTS.md` and `hooks.json` for Codex).
 
 Codex skips new hooks until you trust them, so run `/hooks` there afterwards.
 
